@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -97,7 +98,9 @@ public class SecurityConfig {
             ))
             .authorizeHttpRequests(authorize -> authorize
                 // ★ 관리자 전용 경로
-                .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                // 일반 공지 화면(notice.html)도 쓰는 조회 API라 로그인 사용자에게 허용
+                .requestMatchers(HttpMethod.GET, "/api/admin/notices").authenticated()
+                .requestMatchers("/admin", "/admin/**", "/api/admin/**", "/api/inquiry/admin/**").hasRole("ADMIN")
                 .requestMatchers(
                 		"/",
                 		"/about",
