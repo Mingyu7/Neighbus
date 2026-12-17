@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.neighbus.account.AccountDTO;
 import com.neighbus.chat.ChatMapper;
@@ -76,6 +78,9 @@ public class RecruitmentController {
 		public String showRecruitmentDetail(@PathVariable("id") int id, Model model,
 		                                    @AuthenticationPrincipal AccountDTO accountDTO) {
 			RecruitmentDTO recruitment = recruitmentService.findById(id);
+			if (recruitment == null) {
+				throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+			}
 	        int currentUserCount = recruitmentService.countMembers(id);
 
 			model.addAttribute("googleMapsApiKey", googleMapsApiKey);
