@@ -34,23 +34,17 @@ public class ClubServiceImpl implements ClubService {
 	@Override
 	@Transactional // 이 메서드가 하나의 트랜잭션으로 실행되도록 보장
 	public boolean createClubAndAddCreator(ClubDTO clubDTO) {
-		try {
-			// 1. 동아리 생성 (clubs 테이블 INSERT)
-			int clubResult = clubMapper.insertClub(clubDTO);
+		// 예외를 여기서 잡으면 롤백되지 않으므로 호출자에게 그대로 전달한다
 
-			// 2. 생성자 멤버 추가 (club_member 테이블 INSERT)
-			// (insertClub 쿼리가 <selectKey>로 DTO에 ID를 다시 넣어준다고 가정)
-			int memberResult = clubMapper.addCreatorAsMember(clubDTO);
+		// 1. 동아리 생성 (clubs 테이블 INSERT)
+		int clubResult = clubMapper.insertClub(clubDTO);
 
-			// 두 작업이 모두 성공했는지 확인 (1줄 이상 INSERT)
-			return clubResult > 0 && memberResult > 0;
+		// 2. 생성자 멤버 추가 (club_member 테이블 INSERT)
+		// (insertClub 쿼리가 <selectKey>로 DTO에 ID를 다시 넣어준다고 가정)
+		int memberResult = clubMapper.addCreatorAsMember(clubDTO);
 
-		} catch (Exception e) {
-			logger.error("동아리 생성 또는 생성자 가입 중 오류 발생", e);
-			// @Transactional에 의해 자동 롤백됩니다.
-			return false;
-		}
-
+		// 두 작업이 모두 성공했는지 확인 (1줄 이상 INSERT)
+		return clubResult > 0 && memberResult > 0;
 	}
 
 	@Override
