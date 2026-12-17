@@ -41,7 +41,6 @@ $RECYCLE.BIN/
 # Gradle
 .gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
 
 # Maven
 target/
@@ -64,6 +63,8 @@ logs/
 
 # Package artifacts
 *.jar
+# gradlew 실행에 필요: *.jar 뒤에 있어야 예외가 적용됨
+!**/gradle/wrapper/gradle-wrapper.jar
 *.war
 *.ear
 
