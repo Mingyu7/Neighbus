@@ -60,7 +60,7 @@ public class InquiryRestController {
             // SQL 오류, 연결 오류 등 서버 내부 문제 처리
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "서버 내부 오류가 발생했습니다: " + e.getMessage());
+            response.put("message", "서버 내부 오류가 발생했습니다");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -78,7 +78,7 @@ public class InquiryRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "문의 목록 조회 실패: " + e.getMessage());
+            response.put("message", "문의 목록 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -101,7 +101,7 @@ public class InquiryRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "문의 조회 실패: " + e.getMessage());
+            response.put("message", "문의 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -127,7 +127,7 @@ public class InquiryRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "상태 변경 실패: " + e.getMessage());
+            response.put("message", "상태 변경 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -152,7 +152,7 @@ public class InquiryRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "문의 삭제 실패: " + e.getMessage());
+            response.put("message", "문의 삭제 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -200,7 +200,7 @@ public class InquiryRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "서버 오류: " + e.getMessage());
+            response.put("message", "서버 오류");
             return ResponseEntity.internalServerError().body(response);
         }
     }

@@ -60,7 +60,7 @@ public class RecruitmentMobileRestController {
             // 에러 발생 시 응답
             Map<String, Object> errorResponse = new HashMap<>();
             errorResponse.put("success", false);
-            errorResponse.put("message", "모임 생성 중 오류가 발생했습니다: " + e.getMessage());
+            errorResponse.put("message", "모임 생성 중 오류가 발생했습니다");
             
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
         }

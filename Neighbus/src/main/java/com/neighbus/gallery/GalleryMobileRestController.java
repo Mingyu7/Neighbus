@@ -95,7 +95,7 @@ public class GalleryMobileRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", "error");
-            response.put("message", e.getMessage());
+            response.put("message", "갤러리 목록을 불러오지 못했습니다.");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
@@ -226,12 +226,13 @@ public class GalleryMobileRestController {
             );
 
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(
                         Map.of(
                             "success", false,
-                            "message", e.getMessage()
+                            "message", "댓글 등록에 실패했습니다."
                         )
                     );
         }

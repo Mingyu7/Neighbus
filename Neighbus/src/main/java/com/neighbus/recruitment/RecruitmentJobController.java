@@ -33,7 +33,7 @@ public class RecruitmentJobController {
             return "SUCCESS: " + count + " items closed at " + java.time.LocalDateTime.now();
         } catch (Exception e) {
             System.err.println("Auto closure job failed: " + e.getMessage());
-            return "FAILURE: " + e.getMessage();
+            return "FAILURE";
         }
     }
 }

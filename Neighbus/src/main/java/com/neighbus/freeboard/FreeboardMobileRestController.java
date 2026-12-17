@@ -164,7 +164,7 @@ public class FreeboardMobileRestController {
             e.printStackTrace();
             // 4. 실패 응답
             response.put("success", false);
-            response.put("message", "게시글 등록 중 오류가 발생했습니다: " + e.getMessage());
+            response.put("message", "게시글 등록 중 오류가 발생했습니다");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }

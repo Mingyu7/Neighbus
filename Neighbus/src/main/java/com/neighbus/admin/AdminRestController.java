@@ -59,7 +59,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "회원 목록 조회 실패: " + e.getMessage());
+            response.put("message", "회원 목록 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -83,7 +83,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "회원 삭제 중 오류 발생: " + e.getMessage());
+            response.put("message", "회원 삭제 중 오류 발생");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -132,7 +132,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "처리 중 서버 오류가 발생했습니다: " + e.getMessage());
+            response.put("message", "처리 중 서버 오류가 발생했습니다");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -152,7 +152,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "공지사항 목록 조회 실패: " + e.getMessage());
+            response.put("message", "공지사항 목록 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -180,7 +180,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "공지사항 등록 오류: " + e.getMessage());
+            response.put("message", "공지사항 등록 오류");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -202,7 +202,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "공지사항 수정 오류: " + e.getMessage());
+            response.put("message", "공지사항 수정 오류");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -225,7 +225,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "공지사항 삭제 오류: " + e.getMessage());
+            response.put("message", "공지사항 삭제 오류");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -250,7 +250,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "게시글 목록 조회 실패: " + e.getMessage());
+            response.put("message", "게시글 목록 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -267,7 +267,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "게시글 삭제 오류: " + e.getMessage());
+            response.put("message", "게시글 삭제 오류");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -283,7 +283,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "게시글 통계 조회 실패: " + e.getMessage());
+            response.put("message", "게시글 통계 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -303,7 +303,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "통계 조회 실패: " + e.getMessage());
+            response.put("message", "통계 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -319,7 +319,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "월별 가입자 수 조회 실패: " + e.getMessage());
+            response.put("message", "월별 가입자 수 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -335,7 +335,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "동아리별 회원 수 조회 실패: " + e.getMessage());
+            response.put("message", "동아리별 회원 수 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -351,7 +351,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "카테고리별 모임 수 조회 실패: " + e.getMessage());
+            response.put("message", "카테고리별 모임 수 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -376,7 +376,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "동아리 목록 조회 실패: " + e.getMessage());
+            response.put("message", "동아리 목록 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -399,7 +399,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "동아리 삭제 오류: " + e.getMessage());
+            response.put("message", "동아리 삭제 오류");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -425,7 +425,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "모임 목록 조회 실패: " + e.getMessage());
+            response.put("message", "모임 목록 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -448,7 +448,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "모임 삭제 오류: " + e.getMessage());
+            response.put("message", "모임 삭제 오류");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -474,7 +474,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "갤러리 목록 조회 실패: " + e.getMessage());
+            response.put("message", "갤러리 목록 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -497,7 +497,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "갤러리 삭제 오류: " + e.getMessage());
+            response.put("message", "갤러리 삭제 오류");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -513,7 +513,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "갤러리 통계 조회 실패: " + e.getMessage());
+            response.put("message", "갤러리 통계 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -533,7 +533,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "신고 목록 조회 실패: " + e.getMessage());
+            response.put("message", "신고 목록 조회 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -598,7 +598,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "상태 변경 실패: " + e.getMessage());
+            response.put("message", "상태 변경 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -616,7 +616,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "삭제 실패: " + e.getMessage());
+            response.put("message", "삭제 실패");
             return ResponseEntity.internalServerError().body(response);
         }
     }
@@ -707,7 +707,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             result.put("status", "error");
-            result.put("message", "정지 처리 중 오류가 발생했습니다: " + e.getMessage());
+            result.put("message", "정지 처리 중 오류가 발생했습니다");
             return ResponseEntity.internalServerError().body(result);
         }
     }
@@ -723,7 +723,7 @@ public class AdminRestController {
         } catch (Exception e) {
             e.printStackTrace();
             response.put("status", 0);
-            response.put("message", "채팅방 생성 중 오류 발생: " + e.getMessage());
+            response.put("message", "채팅방 생성 중 오류 발생");
             return ResponseEntity.internalServerError().body(response);
         }
     }
