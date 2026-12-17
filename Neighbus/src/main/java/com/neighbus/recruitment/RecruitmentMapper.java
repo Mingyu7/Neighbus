@@ -26,6 +26,9 @@ public interface RecruitmentMapper {
     
     // 모임 상세보기
     RecruitmentDTO findById(int id);
+
+    // 모임 행을 잠그고 조회 (참여 처리용, 트랜잭션 안에서만 호출)
+    RecruitmentDTO findByIdForUpdate(int id);
     
     // 가입 여부 확인
     int isMember(Map<String, Object> params);

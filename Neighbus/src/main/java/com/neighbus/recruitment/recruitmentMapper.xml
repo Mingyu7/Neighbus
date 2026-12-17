@@ -93,6 +93,10 @@
     WHERE r.id = #{id}
 </select>
     
+    <select id="findByIdForUpdate" parameterType="int" resultType="com.neighbus.recruitment.RecruitmentDTO">
+        SELECT * FROM recruitments WHERE id = #{id} FOR UPDATE
+    </select>
+
     <select id="isMember" parameterType="map" resultType="int">
         SELECT COUNT(*) FROM recruitment_member WHERE recruitment_id = #{recruitmentId} AND user_id = #{userId}
     </select>

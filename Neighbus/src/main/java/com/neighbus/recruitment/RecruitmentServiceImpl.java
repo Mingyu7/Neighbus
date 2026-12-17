@@ -77,8 +77,8 @@ public class RecruitmentServiceImpl implements RecruitmentService {
         int recruitmentId = (int) params.get("recruitmentId");
         int userId = (int) params.get("userId");
 
-        // 1. 해당 모임 정보 조회
-        RecruitmentDTO recruitment = recruitmentMapper.findById(recruitmentId);
+        // 1. 해당 모임 정보 조회 (동시 참여 시 정원 초과를 막기 위해 커밋까지 행 잠금)
+        RecruitmentDTO recruitment = recruitmentMapper.findByIdForUpdate(recruitmentId);
         if (recruitment == null) {
             System.out.println("가입 실패: 존재하지 않는 모임입니다.");
             return 0; // 존재하지 않는 모임
