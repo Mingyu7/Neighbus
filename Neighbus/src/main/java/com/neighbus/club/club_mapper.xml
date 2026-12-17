@@ -20,12 +20,12 @@
 
 	<select id="getClubCategory" resultType="HashMap">
 		select
-		id,
-		name
+			id,
+			name
 		from
-		club_categorys
+			club_categorys
 		order by
-		id asc
+			id asc
 	</select>
 
 	<insert id="insertClub"
@@ -153,22 +153,23 @@
 		WHERE club_id = #{clubId} AND user_id = #{userId}
 	</select>
 
-	<select id="getClubById" parameterType="int"
-		resultType="com.neighbus.club.ClubDTO">
+	<select id="getClubById" parameterType="int" resultType="com.neighbus.club.ClubDTO">
 		SELECT
-		c.id,
-		c.club_name AS clubName,
-		c.club_info AS clubInfo,
-		c.club_img AS clubImg,
-		c.write_id AS writeId,
-		ci.city AS cityName,
-		c.created_at AS createdAt,
-		p.province AS provinceName
+		  c.id,
+		  c.club_name      AS clubName,
+		  c.club_info      AS clubInfo,
+		  c.club_img       AS clubImg,
+		  c.write_id       AS writeId,
+		  ci.city          AS cityName,
+		  cate.name        AS categoryName,
+		  c.created_at     AS createdAt,
+		  p.province       AS provinceName
 		FROM clubs c
-		LEFT JOIN cities ci
-		ON c.city = ci.id
-		LEFT JOIN provinces p
-		ON c.province_id = p.id WHERE c.id = #{id}
+		LEFT JOIN cities ci        ON c.city = ci.id
+		LEFT JOIN provinces p     ON c.province_id = p.id
+		LEFT JOIN club_categorys cate ON c.category = cate.id
+		WHERE c.id = #{id}
+
 	</select>
 
 	<select id="getMyClub" parameterType="HashMap" resultType="HashMap">
@@ -249,31 +250,67 @@
 			c.category=#{category}
 		</if>
 	</select>
+	
+	<select id="getClubListCnt" parameterType="com.neighbus.club.ClubDTO" resultType="int">
+	    SELECT COUNT(*)
+	    FROM clubs c
+	    <where>
+	        <if test="keyword != null and keyword != ''">
+	            AND (
+	                c.club_name LIKE CONCAT('%', #{keyword}, '%') 
+	                OR c.club_info LIKE CONCAT('%', #{keyword}, '%')
+	            )
+	        </if>
+	        <if test="category != null and category > 0">
+	            AND c.category = #{category}
+	        </if>
+	        <if test="provinceId != null and provinceId > 0">
+	            AND c.province_id = #{provinceId}
+	        </if>
+	        <if test="city != null and city > 0">
+	            AND c.city = #{city}
+	        </if>
+	    </where>
+	</select>
 
 	<select id="getClubListWithPaging" parameterType="com.neighbus.club.ClubDTO" resultType="com.neighbus.club.ClubDTO">
-	 SELECT 
-	 	c.id, 
-	 	c.club_name AS clubName, 
-	 	c.club_info AS clubInfo, 
-		c.club_img AS clubImg, 
-		c.created_at AS createdAt, 
-		p.province AS provinceName, 
-		ci.city AS cityName 
-		FROM clubs
-		c LEFT JOIN provinces p ON c.province_id = p.id LEFT JOIN cities ci 
-		ON c.city = ci.id 
-		<where>
-			<if test="keyword != null and keyword != ''">
-				and (c.club_name like concat('%', #{keyword}, '%')
-				or p.province like concat('%', #{keyword}, '%')
-				or ci.city like concat('%', #{keyword}, '%'))
-			</if>
-			<if test="category > 0">
-				and
-				c.category=#{category}
-			</if>
-		</where>
-		ORDER BY c.id DESC LIMIT #{beginRowNo}, #{rowCnt} </select>
+	    SELECT 
+	        c.id, 
+	        c.club_name AS clubName, 
+	        c.club_info AS clubInfo, 
+	        c.club_img AS clubImg, 
+	        c.created_at AS createdAt, 
+	        p.province AS provinceName, 
+	        ci.city AS cityName,
+	        c.category,
+	        (SELECT COUNT(*) FROM club_members WHERE club_id = c.id) AS memberCount
+	    FROM
+	        clubs c
+	        LEFT JOIN provinces p ON c.province_id = p.id
+	        LEFT JOIN cities ci ON c.city = ci.id
+	    <where>
+	        <if test="keyword != null and keyword != ''">
+	            AND (
+	                c.club_name LIKE CONCAT('%', #{keyword}, '%') 
+	                OR c.club_info LIKE CONCAT('%', #{keyword}, '%')
+	            )
+	        </if>
+	        
+	        <if test="category != null and category > 0">
+	            AND c.category = #{category}
+	        </if>
+	        
+	        <if test="provinceId != null and provinceId > 0">
+	            AND c.province_id = #{provinceId}
+	        </if>
+	        
+	        <if test="city != null and city > 0">
+	            AND c.city = #{city}
+	        </if>
+	    </where>
+	    ORDER BY c.id DESC 
+	    LIMIT #{beginRowNo}, #{rowCnt}
+	</select>
 
 	<select id="checkJoinClubCount" parameterType="int" resultType="int">
 		select count(*) from club_members where user_id=#{id}
@@ -303,5 +340,9 @@
 
     <select id="countByClubName" parameterType="java.lang.String" resultType="int">
         SELECT COUNT(*) FROM clubs WHERE club_name = #{clubName}
+    </select>
+    
+    <select id="selectClubImagesByWriter" parameterType="int" resultType="string">
+        SELECT club_img FROM clubs WHERE write_id = #{userId}
     </select>
 </mapper>

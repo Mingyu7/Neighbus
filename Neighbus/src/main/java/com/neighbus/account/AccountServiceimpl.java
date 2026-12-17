@@ -8,6 +8,9 @@ import java.util.UUID;
 import org.slf4j.Logger; // ★ Logger import 추가
 import org.slf4j.LoggerFactory; // ★ Logger import 추가
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -42,18 +45,23 @@ public class AccountServiceimpl implements AccountService, UserDetailsService {
 		System.out.println("AccountServiceimpl - insertSignup");
 		
 		if(accountMapper.checkUsername(accountDTO)>0) {
+			System.out.println(2);
 			return -2;
 		}else if(accountMapper.checkPhone(accountDTO)>0){
+			System.out.println(3);
 			return -3;
 		}else if(accountMapper.checkEmail(accountDTO)>0) {
+			System.out.println(4);
 			return -4;
 		}else {
+			System.out.println(5);
 			accountDTO.setUserUuid(UUID.randomUUID().toString());
 			accountDTO.setPassword(passwordEncoder.encode(accountDTO.getPassword()));
 			// ★★★ 여기에 추가: 등급을 1(기본값)로 설정 ★★★
 	        accountDTO.setGrade(1);
 	        // 기본 프로필 이미지 설정
 	        accountDTO.setImage("/img/profile/default-profile.png");
+	        System.out.println(1111111);
 			accountMapper.insertSignup(accountDTO);
 			return 1;
 		}
@@ -172,5 +180,10 @@ public class AccountServiceimpl implements AccountService, UserDetailsService {
 	
 	public void updateGrade(AccountDTO accountDTO) {
 		accountMapper.updateGrade(accountDTO.getId(), 2);
+		AccountDTO newAccountDTO = accountMapper.getUser(accountDTO.getUsername());
+	    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+	    Authentication newAuth = new UsernamePasswordAuthenticationToken(
+	            newAccountDTO, auth.getCredentials(), auth.getAuthorities());
+	    SecurityContextHolder.getContext().setAuthentication(newAuth);
 	}
 }

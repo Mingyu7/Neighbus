@@ -299,17 +299,31 @@
                     const result = await response.json();
 
                     if (result.status === 1) {
-                        reports = result.data.map(report => ({
-                            id: report.id,
-                            type: report.type,
-                            reporter: report.reporterName || '알 수 없음',
-                            target: report.targetAuthorName || '알 수 없음', // 작성자 이름으로 변경
-                            targetId: report.targetId, // 상세보기용 ID 보존
-                            reason: report.reason,
-                            date: report.createdAt ? new Date(report.createdAt) : null, // Date 객체로 저장
-                            status: report.status,
-                            targetUrl: report.targetUrl // 상세 URL 필드 추가
-                        }));
+                        reports = result.data.map(report => {
+                            // 디버깅: targetAuthorName이 null인 경우 로그 출력
+                            if (!report.targetAuthorName) {
+                                console.warn('작성자 정보 없음:', {
+                                    reportId: report.id,
+                                    type: report.type,
+                                    targetId: report.targetId,
+                                    targetAuthorName: report.targetAuthorName
+                                });
+                            }
+
+                            return {
+                                id: report.id,
+                                type: report.type,
+                                reporter: report.reporterName || '알 수 없음',
+                                target: report.targetAuthorName || '알 수 없음', // 작성자 이름으로 변경
+                                targetId: report.targetId, // 상세보기용 ID 보존
+                                reason: report.reason,
+                                date: report.createdAt ? new Date(report.createdAt) : null, // Date 객체로 저장
+                                status: report.status,
+                                targetUrl: report.targetUrl, // 상세 URL 필드 추가
+                                parentType: report.parentType, // 댓글의 부모 타입 (FREEBOARD 또는 GALLERY)
+                                parentId: report.parentId // 댓글의 부모 ID
+                            };
+                        });
                         applyFiltersAndSort();
                     } else {
                         console.error('신고 목록 조회 실패:', result.message);
@@ -382,7 +396,6 @@
                             <td class="actions">
                                 ${report.status !== 'COMPLETED' && report.status !== 'REJECTED' ? `<button class="btn btn-warning btn-icon" onclick='openReportActionModal(${reportJsonString})' title="작성자 정지"><i class="fa-solid fa-gavel"></i></button>` : ''}
                                 <button class="btn btn-secondary btn-icon" onclick='showReportDetail(${reportJsonString})' title="상세보기"><i class="fa-solid fa-eye"></i></button>
-                                ${report.status === 'PENDING' ? `<button class="btn btn-primary btn-icon" onclick="processReport(${report.id})" title="처리 시작"><i class="fa-solid fa-play"></i></button>` : ''}
                                 <button class="btn btn-danger btn-icon" onclick="deleteReport(${report.id})" title="신고 삭제"><i class="fa-solid fa-trash"></i></button>
                             </td>
                         </tr>
@@ -424,6 +437,7 @@
             }
 
             function showReportDetail(report) {
+                console.log('Report detail:', report); // 디버깅용
                 let url;
                 switch (report.type) {
                     case 'CLUB':
@@ -435,12 +449,29 @@
                     case 'POST':
                         url = `/freeboard/${report.targetId}`;
                         break;
+                    case 'COMMENT':
+                        // 댓글의 부모 게시글/갤러리로 이동
+                        console.log('Comment parent type:', report.parentType, 'Parent ID:', report.parentId); // 디버깅용
+                        if (report.parentType === 'FREEBOARD') {
+                            url = `/freeboard/${report.parentId}`;
+                        } else if (report.parentType === 'GALLERY') {
+                            url = `/gallery/${report.parentId}`;
+                        } else {
+                            showModal('warning', '오류', `댓글의 부모 정보를 찾을 수 없습니다. (parentType: ${report.parentType}, parentId: ${report.parentId})`);
+                            return;
+                        }
+                        break;
                     // 추가적인 신고 유형에 대한 케이스를 여기에 추가할 수 있습니다.
                     default:
                         showModal('warning', '지원 안됨', `'${report.type}' 유형에 대한 상세보기는 아직 지원되지 않습니다.`);
                         return;
                 }
-                window.open(url, '_blank');
+                console.log('Opening URL:', url); // 디버깅용
+                if (url) {
+                    window.open(url, '_blank');
+                } else {
+                    showModal('warning', '오류', 'URL을 생성할 수 없습니다.');
+                }
             }
 
             async function updateReportStatus(reportId, newStatus) {
@@ -462,12 +493,6 @@
                     console.error('Error updating report status:', error);
                     showModal('error', '오류 발생', '신고 상태 업데이트 중 오류가 발생했습니다.');
                 }
-            }
-
-            function processReport(reportId) {
-                showModal('confirm', '처리 중으로 변경', '이 신고를 처리 중으로 변경하시겠습니까?', () => {
-                    updateReportStatus(reportId, 'PROCESSING');
-                });
             }
 
             async function deleteReport(reportId) {
@@ -551,7 +576,7 @@
 
 			        const result = await response.json();
 
-			        if (result.status === 'ok') {
+			        if (result.status === 1) {
 			            showModal('success', '정지 완료', days + '일 정지가 완료되었습니다.\n신고가 완료 처리되었습니다.', () => { fetchReports(); });
 			            closeAdminModal('report-action-modal');
 			            fetchReports(); // 목록 새로고침

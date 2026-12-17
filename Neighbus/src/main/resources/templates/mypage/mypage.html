@@ -288,7 +288,7 @@
 			</form>
 		</div>
 	</div>
-
+	<form id="updateGradeForm" action="/account/updateGrade" method="post" style="display:none;"></form>
 	<script th:inline="javascript">
 		const regionList = /*[[${regionList}]]*/ [];
 
@@ -343,20 +343,38 @@
 				showModal('confirm', '사진 변경', '프로필 사진을 변경하시겠습니까?', () => document.getElementById('profileImageForm').submit());
 			}
 		}
-        
-        function startPhoneVerification() {
-            showModal('confirm', '본인 인증', '인증번호를 전송하시겠습니까?', () => {
-                fetch('/account/phoneVerification', { method: 'POST', headers: {'Content-Type': 'application/json'} })
-                .then(r => r.json()).then(data => {
-                    if (data.status === 1) {
-                        showModal('prompt', '인증번호 입력', '번호를 입력하세요.', (userCode) => {
-                            if (userCode == data.code) showModal('success', '성공', '인증되었습니다.', () => location.reload());
-                            else showModal('error', '실패', '번호가 틀립니다.');
-                        });
-                    } else showModal('error', '실패', '이미 등록된 번호이거나 전송 실패입니다.');
-                });
-            });
-        }
+		
+		function startPhoneVerification() {
+		    showModal('confirm', '본인 인증', '인증번호를 전송하시겠습니까?', () => {
+		        // 1. 문자 발송 요청
+		        fetch('/account/phoneVerification', { 
+		            method: 'POST', 
+		            headers: {'Content-Type': 'application/json'} 
+		        })
+		        .then(r => r.json())
+		        .then(data => {
+		            if (data.status === 1) {
+		                // 2. 인증번호 입력창
+		                showModal('prompt', '인증번호 입력', '문자로 전송된 번호를 입력하세요.', (userCode) => {
+		                    
+		                    // 3. 번호 비교
+		                    if (String(userCode) === String(data.code)) {
+		                        
+		                        // 인증 성공 시 -> 폼을 제출하여 컨트롤러("/updateGrade") 호출
+		                        showModal('success', '성공', '인증되었습니다. 등급이 변경됩니다.', () => {
+		                            document.getElementById('updateGradeForm').submit();
+		                        });
+
+		                    } else {
+		                        showModal('error', '실패', '인증번호가 일치하지 않습니다.');
+		                    }
+		                });
+		            } else {
+		                showModal('error', '실패', '전송 실패');
+		            }
+		        });
+		    });
+		}
 	</script>
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

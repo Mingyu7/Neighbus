@@ -20,10 +20,12 @@ public class ClubServiceImpl implements ClubService {
 
 	private final ClubMapper clubMapper; // Mybatis Mapper 주입
 	private final com.neighbus.account.AccountMapper accountMapper;
+	private final com.neighbus.s3.S3UploadService s3UploadService;
 
-	public ClubServiceImpl(ClubMapper clubMapper, com.neighbus.account.AccountMapper accountMapper) {
+	public ClubServiceImpl(ClubMapper clubMapper, com.neighbus.account.AccountMapper accountMapper, com.neighbus.s3.S3UploadService s3UploadService) {
 		this.clubMapper = clubMapper;
 		this.accountMapper = accountMapper;
+		this.s3UploadService = s3UploadService;
 	}
 
 	/**
@@ -123,18 +125,45 @@ public class ClubServiceImpl implements ClubService {
 
 	@Override
 	public PagingDTO<ClubDTO> getClubsWithPaging(ClubDTO clubDTO) {
-		int searchCnt = clubMapper.searchCnt(clubDTO);
-		Map<String, Integer> pagingMap = com.neighbus.Util.searchUtil(searchCnt, clubDTO.getSelectPageNo(), 9);
+		
+		// 1. 전체 게시물 수 조회
+		int totalCnt = clubMapper.getClubListCnt(clubDTO);
+		clubDTO.setSearchCnt(totalCnt);
 
-		clubDTO.setSearchCnt(searchCnt);
-		clubDTO.setSelectPageNo(pagingMap.get("selectPageNo"));
-		clubDTO.setRowCnt(pagingMap.get("rowCnt"));
-		clubDTO.setBeginPageNo(pagingMap.get("beginPageNo"));
-		clubDTO.setEndPageNo(pagingMap.get("endPageNo"));
-		clubDTO.setBeginRowNo(pagingMap.get("beginRowNo"));
-		clubDTO.setEndRowNo(pagingMap.get("endRowNo"));
+		// 2. 페이징 계산 로직
+		int page = clubDTO.getSelectPageNo();
+		if (page == 0) page = 1;
+		
+		int rowCnt = 9; 
+		clubDTO.setRowCnt(rowCnt);
+		
+		int pageBlock = 10;
 
+		int pageAllCnt = (int) Math.ceil((double) totalCnt / rowCnt);
+		
+		int beginRowNo = (page - 1) * rowCnt;
+		clubDTO.setBeginRowNo(beginRowNo);
+		
+		int endPageNo = (int) (Math.ceil((double) page / pageBlock) * pageBlock);
+		int beginPageNo = endPageNo - pageBlock + 1;
+		if (endPageNo > pageAllCnt) endPageNo = pageAllCnt;
+
+		clubDTO.setBeginPageNo(beginPageNo);
+		clubDTO.setEndPageNo(endPageNo);
+
+		// 3. 목록 조회
 		List<ClubDTO> clubs = clubMapper.getClubListWithPaging(clubDTO);
+
+		// 4. 페이징 맵 생성 (반드시 <String, Integer> 타입이어야 함)
+		Map<String, Integer> pagingMap = new HashMap<>();
+		pagingMap.put("selectPageNo", page);
+		pagingMap.put("rowCnt", rowCnt);
+		pagingMap.put("searchCnt", totalCnt);
+		pagingMap.put("beginPageNo", beginPageNo);
+		pagingMap.put("endPageNo", endPageNo);
+		pagingMap.put("pageAllCnt", pageAllCnt);
+
+		// 5. 생성자를 통해 객체 생성 (타입 추론 해결됨)
 		return new PagingDTO<>(clubs, pagingMap);
 	}
 
@@ -203,10 +232,30 @@ public class ClubServiceImpl implements ClubService {
 	@Override
 	@Transactional
 	public boolean deleteClubByCreator(int clubId, int creatorId) {
+		// 1. 클럽 정보 조회 (이미지 URL 획득용)
+		ClubDTO club = clubMapper.getClubById(clubId);
+
 		Map<String, Object> params = new HashMap<>();
 		params.put("clubId", clubId);
 		params.put("creatorId", creatorId);
 		int affectedRows = clubMapper.deleteClubByCreator(params);
+
+		// 2. DB 삭제 성공 시 S3 이미지 삭제
+		if (affectedRows > 0 && club != null && club.getClubImg() != null) {
+			try {
+				String imgUrl = club.getClubImg();
+				// URL에서 Key 추출 로직 (URI 파싱)
+				java.net.URI uri = new java.net.URI(imgUrl);
+				String path = uri.getPath();
+				if (path.startsWith("/")) {
+					path = path.substring(1);
+				}
+				s3UploadService.delete(path);
+			} catch (Exception e) {
+				logger.error("Failed to delete S3 image for club " + clubId, e);
+			}
+		}
+
 		return affectedRows > 0;
 	}
 

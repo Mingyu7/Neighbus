@@ -51,6 +51,8 @@ public interface ClubMapper {
 	// 페이징 처리를 위한 메소드
 	int searchCnt(ClubDTO clubDTO);
 
+	int getClubListCnt(ClubDTO clubDTO);
+	
 	List<ClubDTO> getClubListWithPaging(ClubDTO clubDTO);
 
 	int checkJoinClubCount(int id);
@@ -62,5 +64,8 @@ public interface ClubMapper {
 	int deleteClubByCreator(Map<String, Object> params);
 
 	int countByClubName(String clubName);
+	
+	// 내가 만든 동아리의 이미지 리스트 조회
+	List<String> selectClubImagesByWriter(int userId);
 
 }

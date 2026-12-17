@@ -17,6 +17,8 @@ import com.neighbus.config.CustomAuthenticationFailureHandler;
 import com.neighbus.config.CustomAuthenticationSuccessHandler;
 import com.neighbus.config.CustomOAuth2UserService;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
@@ -43,7 +45,6 @@ public class SecurityConfig {
 		log.info("CustomAuthenticationSuccessHandler 주입됨: {}", customAuthenticationSuccessHandler != null);
 		log.info("========================================");
     }
-    
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
@@ -64,6 +65,7 @@ public class SecurityConfig {
         log.info("========================================");
 
         http
+        	.cors(cors -> {})
             .csrf(csrf -> csrf.ignoringRequestMatchers(
             		"/api/mobile/**",
                     "/insertSignup",
@@ -75,7 +77,7 @@ public class SecurityConfig {
                     "/sendTempPassword", 
                     "/findAccount",
                     "/sendTempPasswordByPhoneToEmail",
-            		"updatePasswordByPhone",
+            		"/updatePasswordByPhone",
                     "/club/**",
                     "/freeboard/**",
                     "/mypage/**",
@@ -86,11 +88,12 @@ public class SecurityConfig {
                     "/ws-stomp/**",
                     "/chat/**", 
                     "/clubSelect", 
-                    "findAccountByPhone", 
+                    "/findAccountByPhone", 
                     "/chatbot/**",
                     "/api/notifications/**",
                     "/account/phoneVerification",
-                    "/api/main/**"
+                    "/api/main/**",
+                    "/account/updateGrade"
             ))
             .authorizeHttpRequests(authorize -> authorize
                 // ★ 관리자 전용 경로
@@ -109,7 +112,7 @@ public class SecurityConfig {
                 		"/findAccountByPhone",
                 		"/sendTempPassword",
                 		"/sendTempPasswordByPhoneToEmail",
-                		"updatePasswordByPhone",
+                		"/updatePasswordByPhone",
                 		"/insertSignup",
                 		"/filterRegion",
                 		"/api/notifications/**",
@@ -155,22 +158,7 @@ public class SecurityConfig {
             .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin())  // iframe 허용 (같은 origin만)
         	   );
-        
-        
-        
-        
-//      // 어디서 요청됐는지 확인하기
-//      http.addFilterBefore((request, response, chain) -> {
-//          HttpServletRequest req = (HttpServletRequest) request; // 캐스팅
-//          System.out.println("Incoming request URL: " + req.getRequestURI());
-//          chain.doFilter(request, response);
-//      }, org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class);
-        
-        
-        
-        
-        
-        
+
         return http.build();
     }
 }
