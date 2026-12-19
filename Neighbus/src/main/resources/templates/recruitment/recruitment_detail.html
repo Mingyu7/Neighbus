@@ -234,6 +234,8 @@
             display: none;
         }
 
+		.status-badge.closed { padding: 5px 12px; font-size: 0.8rem; font-weight: 700; border-radius: 20px; background: #FEE2E2; color: #B91C1C; }
+
 		@media (max-width: 768px) {
 			body { padding-top: 80px; }
 			.detail-header, .content-card { padding: 1.5rem; }
@@ -265,6 +267,7 @@
 				<h1 class="detail-title" th:text="*{title}">모임 제목이 여기에 표시됩니다</h1>
 
 				<div class="detail-meta">
+					<span th:if="*{status == 'CLOSED'}" class="status-badge closed">마감</span>
 					<div class="meta-item">
 						<i class="fa-solid fa-user"></i>
 						<span>작성자 : <strong th:text="*{nickname}"></strong></span>
@@ -308,10 +311,11 @@
 			</div>
 
 			<div class="button-right">
-				<button th:if="${isJoined == null or isJoined == false}" onclick="joinRecruitment()" class="btn btn-success">
+				<button th:if="${!isJoined and recruitment.status != 'CLOSED'}" onclick="joinRecruitment()" class="btn btn-success">
 					<i class="fa-solid fa-user-plus"></i>
 					가입하기
 				</button>
+				<button th:if="${!isJoined and recruitment.status == 'CLOSED'}" class="btn btn-secondary" disabled>모집 마감</button>
 				<button th:onclick="|openChat('${id}')|" class="btn btn-chat">
 					<i class="fa-solid fa-comments"></i> 채팅하기
 				</button>
