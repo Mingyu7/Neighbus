@@ -83,6 +83,10 @@ public class RecruitmentServiceImpl implements RecruitmentService {
             System.out.println("가입 실패: 존재하지 않는 모임입니다.");
             return 0; // 존재하지 않는 모임
         }
+        if ("CLOSED".equals(recruitment.getStatus())) {
+            System.out.println("가입 실패: 마감된 모임입니다.");
+            return 0; // 마감됨
+        }
 
         // 2. 이미 가입했는지 확인
         if (isMember(recruitmentId, userId)) {

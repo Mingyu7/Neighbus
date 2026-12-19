@@ -64,7 +64,7 @@ public class RecruitmentRestController {
             if (result > 0) {
                 return ResponseEntity.ok("모임에 성공적으로 가입했습니다.");
             } else {
-                return ResponseEntity.badRequest().body("모임 가입에 실패했습니다. 이미 가입했거나, 인원이 가득 찼을 수 있습니다.");
+                return ResponseEntity.badRequest().body("모임 가입에 실패했습니다. 이미 가입했거나, 마감되었거나, 인원이 가득 찼을 수 있습니다.");
             }
         } catch (NumberFormatException e) {
             return ResponseEntity.badRequest().body("잘못된 recruitmentId 형식입니다.");
